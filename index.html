@@ -1,372 +1,319 @@
-<!doctype html> 
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#101827">
-  <title>Phoenix code</title>
-  <link rel="icon" type="image/png" href="Phoenix-code.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="Phoenix-code.png">
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      background: #101827;
-      color: #e8eefb;
-      font: 15px system-ui, -apple-system, sans-serif;
-    }
-
-    header {
-      padding: 14px 16px;
-      background: #182438;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    h1 {
-      font-size: 19px;
-      margin: 0;
-      color: #ffbd66;
-    }
-
-    .sub {
-      font-size: 11px;
-      color: #a7b7d0;
-    }
-
-    button,
-    .filelabel {
-      border: 1px solid #40516a;
-      background: #273750;
-      color: #fff;
-      border-radius: 11px;
-      padding: 12px 14px;
-      font: 600 14px system-ui;
-      cursor: pointer;
-    }
-
-    button:focus-visible,
-    .filelabel:focus-visible,
-    textarea:focus-visible {
-      outline: 3px solid #ffbd66;
-    }
-
-    button.primary {
-      background: #f4a340;
-      color: #172033;
-      border: 0;
-    }
-
-    .toolbar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding: 10px 12px;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      padding: 0 12px 10px;
-    }
-
-    .tabs button {
-      flex: 1;
-    }
-
-    .tabs .active {
-      background: #f4a340;
-      color: #172033;
-      border-color: #f4a340;
-    }
-
-    main {
-      padding: 0 12px 16px;
-    }
-
-    .panel {
-      display: none;
-    }
-
-    .panel.active {
-      display: block;
-    }
-
-    textarea {
-      display: block;
-      width: 100%;
-      height: calc(100dvh - 245px);
-      min-height: 280px;
-      resize: vertical;
-      background: #0a111e;
-      color: #d4e7ff;
-      border: 1px solid #40516a;
-      border-radius: 12px;
-      padding: 14px;
-      font: 13px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
-      tab-size: 2;
-    }
-
-    iframe {
-      width: 100%;
-      height: calc(100dvh - 245px);
-      min-height: 280px;
-      background: white;
-      border: 1px solid #40516a;
-      border-radius: 12px;
-    }
-
-    .console {
-      background: #080e19;
-      color: #c9d6e8;
-      min-height: 80px;
-      max-height: 180px;
-      overflow: auto;
-      border-radius: 10px;
-      padding: 12px;
-      font: 12px/1.5 monospace;
-      white-space: pre-wrap;
-    }
-
-    .hint {
-      color: #a7b7d0;
-      font-size: 12px;
-      margin: 8px 2px;
-    }
-
-    .status {
-      color: #b9c9dc;
-      font-size: 12px;
-      padding: 0 14px 12px;
-    }
-
-    input[type=file] {
-      display: none;
-    }
-
-    @media (min-width: 850px) {
-      textarea,
-      iframe {
-        height: 65vh;
-      }
-    }
-  </style>
-</head>
-
-<body>
-
-  <header>
-    <div>
-      <h1>🔥 Phoenix Pocket</h1>
-      <div class="sub">Éditeur HTML mobile</div>
-    </div>
-    <span class="sub">HTML • CSS • JS</span>
-  </header>
-
-  <div class="toolbar">
-    <label class="filelabel" for="import">📂 Ouvrir</label>
-    <input id="import" type="file" accept=".html,.htm,text/html">
-    <button id="save" type="button">💾 Enregistrer</button>
-    <button class="primary" id="run" type="button">▶ Tester</button>
-  </div>
-
-  <nav class="tabs" aria-label="Sections">
-    <button id="tabCode" class="active" type="button">📝 CODE</button>
-    <button id="tabPreview" type="button">🌐 APERÇU</button>
-    <button id="tabConsole" type="button">⚠ CONSOLE</button>
-  </nav>
-
-  <main>
-
-    <section id="codePanel" class="panel active">
-      <textarea
-        id="editor"
-        spellcheck="false"
-        autocapitalize="off"
-        autocomplete="off"
-        autocorrect="off"
-        aria-label="Code HTML"
-      ></textarea>
-
-      <p class="hint">
-        Le code est sauvegardé automatiquement sur cet appareil.
-        Le bouton Tester actualise l’aperçu.
-      </p>
-    </section>
-
-    <section id="previewPanel" class="panel">
-      <iframe
-        id="preview"
-        title="Aperçu HTML"
-        sandbox="allow-scripts allow-modals"
-      ></iframe>
-
-      <p class="hint">
-        Aperçu isolé pour tester ton HTML et JavaScript.
-      </p>
-    </section>
-
-    <section id="consolePanel" class="panel">
-      <div id="logs" class="console" aria-live="polite">
-        Aucune erreur détectée.
-      </div>
-    </section>
-
-  </main>
-
-  <div id="status" class="status" aria-live="polite">
-    Prêt.
-  </div>
-
-  <script>
-    (function() {
-      'use strict';
-
-      const $ = id => document.getElementById(id),
-        editor = $('editor'),
-        frame = $('preview'),
-        logs = $('logs'),
-        status = $('status');
-
-      const sample = '<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Mon test</title>\n<style>body{font-family:Arial;text-align:center;padding:30px;background:#eef4ff}button{padding:12px}</style>\n</head>\n<body>\n<h1>Bonjour 👋</h1>\n<button onclick="alert(\'Ça fonctionne !\')">Tester</button>\n</body>\n</html>';
-
-      try {
-        editor.value = localStorage.getItem('phoenixPocketCode') || sample;
-      } catch(e) {
-        editor.value = sample;
-      }
-
-      let filename = 'mon-test.html';
-
-      function tab(which) {
-        for (const name of ['Code', 'Preview', 'Console']) {
-          $('tab' + name).classList.toggle('active', name === which);
-          $(name.toLowerCase() + 'Panel').classList.toggle('active', name === which);
-        }
-      }
-
-      $('tabCode').addEventListener('click', () => tab('Code'));
-
-      $('tabPreview').addEventListener('click', () => {
-        render();
-        tab('Preview');
-      });
-
-      $('tabConsole').addEventListener('click', () => tab('Console'));
-
-      let timer;
-
-      editor.addEventListener('input', () => {
-        clearTimeout(timer);
-
-        timer = setTimeout(() => {
-          try {
-            localStorage.setItem('phoenixPocketCode', editor.value);
-            status.textContent = 'Code sauvegardé localement.';
-          } catch(e) {
-            status.textContent = 'Sauvegarde locale indisponible : utilise Enregistrer.';
-          }
-        }, 300);
-      });
-
-      function render() {
-        logs.textContent = 'Aucune erreur détectée.';
-
-        const bridge = '<script>(function(){function send(type,args){try{parent.postMessage({phoenixPocket:true,type:type,message:Array.from(args).map(x=>{try{return typeof x==="object"?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(" ")},"*")}catch(e){}}window.addEventListener("error",e=>send("Erreur",[e.message+" (ligne "+e.lineno+")"]));window.addEventListener("unhandledrejection",e=>send("Promesse rejetée",[e.reason]));for(const level of ["log","warn","error"]){const old=console[level];console[level]=function(){send(level,arguments);old.apply(console,arguments)}}})();<\/script>';
-
-        let source = editor.value;
-
-        const head = /<head\b[^>]*>/i;
-
-        if (head.test(source)) {
-          source = source.replace(head, m => m + bridge);
-        } else {
-          source = bridge + source;
-        }
-
-        frame.srcdoc = source;
-        status.textContent = 'Aperçu actualisé.';
-      }
-
-      window.addEventListener('message', e => {
-        if (
-          e.source !== frame.contentWindow ||
-          !e.data ||
-          e.data.phoenixPocket !== true
-        ) return;
-
-        const line = '[' + e.data.type + '] ' +
-          String(e.data.message).slice(0, 2000);
-
-        logs.textContent =
-          logs.textContent === 'Aucune erreur détectée.'
-            ? line
-            : logs.textContent + '\n' + line;
-      });
-
-      $('run').addEventListener('click', () => {
-        render();
-        tab('Preview');
-      });
-
-      $('import').addEventListener('change', async e => {
-        const file = e.target.files && e.target.files[0];
-
-        if (!file) return;
-
-        try {
-          editor.value = await file.text();
-
-          filename =
-            file.name.endsWith('.html') ||
-            file.name.endsWith('.htm')
-              ? file.name
-              : 'mon-test.html';
-
-          try {
-            localStorage.setItem('phoenixPocketCode', editor.value);
-          } catch(_) {}
-
-          tab('Code');
-          status.textContent = 'Fichier ouvert : ' + filename;
-
-        } catch(err) {
-          status.textContent = 'Impossible de lire le fichier.';
-        }
-
-        e.target.value = '';
-      });
-
-      $('save').addEventListener('click', () => {
-        const blob = new Blob(
-          [editor.value],
-          { type: 'text/html;charset=utf-8' }
-        );
-
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-
-        a.href = url;
-        a.download = filename;
-
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-        status.textContent = 'Fichier HTML prêt à enregistrer.';
-      });
-
-      render();
-
-    })();
-  </script>
-
-</body>
-</html>
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><title>Phoenix code</title>
+<link rel="icon" type="image/png" href="Phoenix-code.png">
+<link rel="apple-touch-icon" sizes="180x180" href="Phoenix-code.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101827;color:#e8eefb;font:15px system-ui,-apple-system,sans-serif}header{padding:14px 16px;background:#182438;display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:19px;margin:0;color:#ffbd66}.sub{font-size:11px;color:#a7b7d0}button,.filelabel{border:1px solid #40516a;background:#273750;color:#fff;border-radius:11px;padding:12px 14px;font:600 14px system-ui;cursor:pointer}button:focus-visible,.filelabel:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #ffbd66}button.primary{background:#f4a340;color:#172033;border:0}button.danger{background:#642c36;border-color:#a64c59}button:disabled{opacity:.5;cursor:not-allowed}.toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px}.tabs{display:flex;gap:8px;padding:0 12px 10px}.tabs button{flex:1}.tabs .active{background:#f4a340;color:#172033;border-color:#f4a340}main{padding:0 12px 16px}.page,.panel{display:none}.page.active,.panel.active{display:block}.sectiontitle{font-size:18px;color:#ffbd66;margin:16px 2px}.breadcrumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:12px 0}.breadcrumb button{padding:8px 10px;font-size:12px}.filelist{display:flex;flex-direction:column;gap:10px}.fileitem{background:#182438;border:1px solid #40516a;border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px;position:relative}.fileopen{flex:1;min-width:0;text-align:left;background:transparent;border:0;padding:4px;overflow-wrap:anywhere}.fileactions{display:flex;gap:5px}.fileactions button{padding:9px;font-size:14px}.draghandle{padding:9px;font-size:19px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.draghandle:active{cursor:grabbing}.fileitem.drop-target,.breadcrumb .drop-target{outline:3px solid #f4a340;background:#30435e}.fileitem.dragging{opacity:.45}.dragghost{position:fixed;z-index:9999;pointer-events:none;background:#273750;color:white;border:2px solid #f4a340;border-radius:10px;padding:12px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:0 8px 25px #0008}.empty{text-align:center;padding:45px 15px;color:#a7b7d0;background:#182438;border-radius:12px;border:1px dashed #40516a}.filename{color:#ffbd66;font-size:14px;padding:8px 14px;overflow-wrap:anywhere}textarea{display:block;width:100%;height:calc(100dvh - 280px);min-height:280px;resize:vertical;background:#0a111e;color:#d4e7ff;border:1px solid #40516a;border-radius:12px;padding:14px;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}iframe{width:100%;height:calc(100dvh - 280px);min-height:280px;background:white;border:1px solid #40516a;border-radius:12px}.console{background:#080e19;color:#c9d6e8;min-height:80px;max-height:180px;overflow:auto;border-radius:10px;padding:12px;font:12px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere}.hint{color:#a7b7d0;font-size:12px;margin:8px 2px}.status{color:#b9c9dc;font-size:12px;padding:0 14px 12px}input[type=file]{display:none}dialog{background:#182438;color:#e8eefb;border:1px solid #40516a;border-radius:15px;padding:20px;width:min(90%,400px)}dialog::backdrop{background:rgba(0,0,0,.7)}dialog h2{margin-top:0;color:#ffbd66;font-size:19px}dialog input{width:100%;background:#0a111e;color:white;border:1px solid #40516a;border-radius:9px;padding:12px;font-size:15px}.dialogactions{display:flex;gap:8px;justify-content:flex-end;margin-top:15px}@media(min-width:850px){textarea,iframe{height:65vh}}
+</style></head><body>
+<header><div><h1>🔥 Phoenix Code</h1><div class="sub">Éditeur HTML mobile</div></div><span class="sub">HTML • CSS • JS</span></header>
+<div id="filesPage" class="page active"><div class="toolbar"><button class="primary" id="openEditor" type="button">💻 Éditeur</button><button class="primary" id="newFile" type="button">📄 Nouveau fichier</button><button id="newFolder" type="button">📁 Nouveau dossier</button><label class="filelabel" for="import">📂 Importer</label><input id="import" type="file" accept=".html,.htm,text/html" multiple></div><main><h2 class="sectiontitle">📁 Mes fichiers</h2><nav id="breadcrumb" class="breadcrumb" aria-label="Emplacement actuel"></nav><p class="hint">Maintiens la poignée ☰ et glisse un fichier ou un dossier sur un dossier pour le déplacer.</p><div id="fileList" class="filelist"></div></main></div>
+<div id="editorPage" class="page"><div class="toolbar"><button id="backFiles" type="button">📁 Mes fichiers</button><button id="save" type="button">💾 Enregistrer</button><button class="primary" id="run" type="button">▶ Tester</button></div><div id="currentFilename" class="filename"></div><nav class="tabs" aria-label="Sections"><button id="tabCode" class="active" type="button">📝 CODE</button><button id="tabPreview" type="button">🌐 APERÇU</button><button id="tabConsole" type="button">⚠ CONSOLE</button></nav><main><section id="codePanel" class="panel active"><textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code HTML"></textarea><p class="hint">Le code est sauvegardé automatiquement. Le bouton Tester actualise l'aperçu.</p></section><section id="previewPanel" class="panel"><iframe id="preview" title="Aperçu HTML" sandbox="allow-scripts allow-modals"></iframe><p class="hint">Aperçu isolé pour tester ton HTML et JavaScript.</p></section><section id="consolePanel" class="panel"><div id="logs" class="console" aria-live="polite">Aucune erreur détectée.</div></section></main></div>
+<dialog id="nameDialog"><form id="nameForm"><h2 id="dialogTitle">Nouveau fichier</h2><input id="nameInput" type="text" placeholder="Nom" maxlength="150" required><div class="dialogactions"><button id="cancelDialog" type="button">Annuler</button><button class="primary" type="submit">Confirmer</button></div></form></dialog><div id="status" class="status" aria-live="polite">Chargement...</div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id),editor=$('editor'),frame=$('preview'),logs=$('logs'),status=$('status'),DB_NAME='PhoenixCodeDB',STORE_NAME='items';
+let db=null,currentFolder=null,currentFile=null,lastFileId=null,saveTimer=null,pendingAction=null,saveQueue=Promise.resolve(),revision=0,dragState=null,dragGhost=null,dropTarget=null,suppressClickUntil=0;
+const sample=`<!doctype html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mon test</title><style>body{font-family:Arial;text-align:center;padding:30px;background:#eef4ff}button{padding:12px}</style></head><body><h1>Bonjour 👋</h1><button onclick="alert('Ça fonctionne !')">Tester</button></body></html>`;
+function setStatus(message){status.textContent=message}
+function openDB(){return new Promise((resolve,reject)=>{
+const request=indexedDB.open(DB_NAME,1);
+request.onupgradeneeded=e=>{const database=e.target.result;
+if(!database.objectStoreNames.contains(STORE_NAME))database.createObjectStore(STORE_NAME,{
+keyPath:'id'})}
+;request.onsuccess=()=>{
+db=request.result;
+resolve()};
+request.onerror=()=>reject(request.error)}
+)}
+function getAllItems(){
+return new Promise((resolve,reject)=>{const request=db.transaction(STORE_NAME,'readonly').objectStore(STORE_NAME).getAll();
+request.onsuccess=()=>resolve(request.result);
+request.onerror=()=>reject(request.error)})}
+function getItem(id){
+return new Promise((resolve,reject)=>{const request=db.transaction(STORE_NAME,'readonly').objectStore(STORE_NAME).get(id);
+request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)}
+)}
+function putItem(item){return new Promise((resolve,reject)=>{
+const transaction=db.transaction(STORE_NAME,'readwrite');
+transaction.objectStore(STORE_NAME).put(item);transaction.oncomplete=()=>resolve();
+transaction.onerror=()=>reject(transaction.error);transaction.onabort=()=>reject(transaction.error)}
+)}
+function deleteItems(ids){return new Promise((resolve,reject)=>{
+const transaction=db.transaction(STORE_NAME,'readwrite'),store=transaction.objectStore(STORE_NAME);
+for(const id of ids)store.delete(id);transaction.oncomplete=()=>resolve();
+transaction.onerror=()=>reject(transaction.error);transaction.onabort=()=>reject(transaction.error)}
+)}
+function newId(){return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)}
+function showPage(page){
+$('filesPage').classList.toggle('active',page==='files');$('editorPage').classList.toggle('active',page==='editor')}
+function tab(which){for(const name of ['Code','Preview','Console']){
+$('tab'+name).classList.toggle('active',name===which);
+$(name.toLowerCase()+'Panel').classList.toggle('active',name===which)}}
+function makeButton(text,title,callback){
+const button=document.createElement('button');button.type='button';
+button.textContent=text;button.title=title;
+button.setAttribute('aria-label',title);
+button.addEventListener('click',event=>{if(Date.now()<suppressClickUntil){
+event.preventDefault();
+return}callback()}
+);return button}
+function renderBreadcrumb(allItems){
+const container=$('breadcrumb');container.replaceChildren();
+const path=[];
+let folderId=currentFolder;const visited=new Set();
+while(folderId&&!visited.has(folderId)){visited.add(folderId);
+const folder=allItems.find(item=>item.id===folderId);
+if(!folder||folder.type!=='folder')break;path.unshift(folder);
+folderId=folder.parentId}
+const home=makeButton('🏠 Accueil','Retour à la racine',()=>{currentFolder=null;
+renderFiles()});
+home.dataset.folderId='root';
+container.appendChild(home);for(const folder of path){
+const separator=document.createElement('span');separator.textContent='›';
+container.appendChild(separator);
+const button=makeButton(folder.name,folder.name,()=>{currentFolder=folder.id;
+renderFiles()}
+);button.dataset.folderId=folder.id;
+container.appendChild(button)}}
+async function renderFiles(){
+try{const allItems=await getAllItems(),items=allItems.filter(item=>item.parentId===currentFolder).sort((a,b)=>a.type!==b.type?(a.type==='folder'?-1:1):a.name.localeCompare(b.name,'fr'));
+renderBreadcrumb(allItems);
+const list=$('fileList');list.replaceChildren();
+if(!items.length){const empty=document.createElement('div');
+empty.className='empty';
+empty.textContent='📁 Ce dossier est vide. Crée un fichier ou un dossier.';list.appendChild(empty);
+return}
+for(const item of items){const row=document.createElement('div');
+row.className='fileitem';row.dataset.itemId=item.id;
+if(item.type==='folder')row.dataset.folderId=item.id;
+const handle=document.createElement('button');handle.type='button';
+handle.className='draghandle';
+handle.textContent='☰';handle.title='Glisser pour déplacer '+item.name;
+handle.setAttribute('aria-label','Déplacer '+item.name);handle.addEventListener('pointerdown',event=>startDrag(event,item,row,handle));
+const open=makeButton((item.type==='folder'?'📁 ':'📄 ')+item.name,'Ouvrir '+item.name,async()=>{
+if(item.type==='folder'){currentFolder=item.id;
+await renderFiles()}
+else await openFile(item.id)});
+open.className='fileopen';const actions=document.createElement('div');
+actions.className='fileactions';
+actions.appendChild(makeButton('✏️','Renommer '+item.name,()=>askName('rename',item)));if(item.type==='file')actions.appendChild(makeButton('📤','Exporter '+item.name,()=>exportFile(item)));
+actions.appendChild(makeButton('🗑️','Supprimer '+item.name,()=>removeItem(item)));
+row.append(handle,open,actions);list.appendChild(row)}
+}catch(error){
+setStatus('Erreur de lecture des fichiers.')}
+}
+function startDrag(event,item,row,handle){
+if(event.button!==0)return;
+event.preventDefault();dragState={
+item,row,handle,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,active:false};
+handle.setPointerCapture(event.pointerId)}
+function moveDrag(event){if(!dragState||event.pointerId!==dragState.pointerId)return;
+const dx=event.clientX-dragState.startX,dy=event.clientY-dragState.startY;
+if(!dragState.active){if(Math.hypot(dx,dy)<7)return;
+dragState.active=true;dragState.row.classList.add('dragging');
+dragGhost=document.createElement('div');
+dragGhost.className='dragghost';dragGhost.textContent=(dragState.item.type==='folder'?'📁 ':'📄 ')+dragState.item.name;
+document.body.appendChild(dragGhost)}
+dragGhost.style.left=(event.clientX+12)+'px';dragGhost.style.top=(event.clientY+12)+'px';
+const element=document.elementFromPoint(event.clientX,event.clientY),target=element?element.closest('[data-folder-id]'):null;if(dropTarget)dropTarget.classList.remove('drop-target');
+dropTarget=target;
+if(dropTarget)dropTarget.classList.add('drop-target')}
+async function endDrag(event){
+if(!dragState||event.pointerId!==dragState.pointerId)return;
+const state=dragState,wasActive=state.active,destination=dropTarget?dropTarget.dataset.folderId:undefined;cleanupDrag();
+if(!wasActive)return;suppressClickUntil=Date.now()+350;
+if(destination===undefined){
+setStatus('Déplacement annulé.');return}
+await moveItem(state.item.id,destination==='root'?null:destination)}
+function cleanupDrag(){if(!dragState)return;
+dragState.row.classList.remove('dragging');if(dropTarget)dropTarget.classList.remove('drop-target');
+if(dragGhost)dragGhost.remove();
+dragState=null;dragGhost=null;
+dropTarget=null}
+document.addEventListener('pointermove',moveDrag);
+document.addEventListener('pointerup',endDrag);
+document.addEventListener('pointercancel',cleanupDrag);
+async function moveItem(itemId,destinationId){
+try{
+const allItems=await getAllItems(),item=allItems.find(entry=>entry.id===itemId);if(!item)return;
+if(item.parentId===destinationId){setStatus('Le fichier est déjà dans ce dossier.');
+return}
+if(item.id===destinationId){setStatus('Impossible de déplacer un dossier dans lui-même.');
+return}
+if(destinationId!==null){const destination=allItems.find(entry=>entry.id===destinationId);
+if(!destination||destination.type!=='folder'){setStatus('Dossier de destination introuvable.');
+return}
+}if(item.type==='folder'){
+let parentId=destinationId;
+const visited=new Set();while(parentId!==null){
+if(parentId===item.id){setStatus('Impossible de déplacer un dossier dans un de ses sous-dossiers.');
+return}
+if(visited.has(parentId)){setStatus('Structure de dossiers invalide.');
+return}
+visited.add(parentId);const parent=allItems.find(entry=>entry.id===parentId);
+if(!parent)break;parentId=parent.parentId}
+}
+if(allItems.some(entry=>entry.parentId===destinationId&&entry.name.toLowerCase()===item.name.toLowerCase()&&entry.id!==item.id)){setStatus('Un élément porte déjà ce nom dans ce dossier.');
+return}
+item.parentId=destinationId;item.updated=Date.now();
+await putItem(item);await renderFiles();
+setStatus('Déplacé : '+item.name)}
+catch(error){setStatus('Impossible de déplacer cet élément.')}
+}
+function askName(action,item=null){pendingAction={
+action,item};
+const title=$('dialogTitle'),input=$('nameInput');
+if(action==='file'){title.textContent='📄 Nouveau fichier';
+input.value='index.html'}
+if(action==='folder'){title.textContent='📁 Nouveau dossier';
+input.value=''}if(action==='rename'){
+title.textContent='✏️ Renommer';
+input.value=item.name}$('nameDialog').showModal();
+input.focus();
+input.select()}
+$('cancelDialog').addEventListener('click',()=>$('nameDialog').close());
+$('nameForm').addEventListener('submit',async event=>{event.preventDefault();
+if(!pendingAction)return;
+const name=$('nameInput').value.trim();if(!name||name==='.'||name==='..'||name.includes('/')||name.includes('\\')){
+alert('Choisis un nom valide, sans / ni \\.');
+return}const {
+action,item}=pendingAction;
+try{
+const allItems=await getAllItems(),parentId=action==='rename'?item.parentId:currentFolder;if(allItems.some(existing=>existing.parentId===parentId&&existing.name.toLowerCase()===name.toLowerCase()&&existing.id!==item?.id)){
+alert('Un élément porte déjà ce nom dans ce dossier.');
+return}if(action==='file'||action==='folder'){
+const newItem={id:newId(),parentId:currentFolder,name,type:action==='folder'?'folder':'file',content:action==='file'?sample:'',updated:Date.now()}
+;
+await putItem(newItem);$('nameDialog').close();
+pendingAction=null;
+if(action==='file')await openFile(newItem.id);else await renderFiles()}
+if(action==='rename'){await putItem({
+...item,name,updated:Date.now()}
+);$('nameDialog').close();
+pendingAction=null;await renderFiles()}
+setStatus('Modification enregistrée.')}
+catch(error){setStatus('Impossible d’enregistrer la modification.')}
+}
+);
+$('newFile').addEventListener('click',()=>askName('file'));
+$('newFolder').addEventListener('click',()=>askName('folder'));
+async function removeItem(item){
+const message=item.type==='folder'?'Supprimer ce dossier et tous ses fichiers?\n\n'+item.name:'Supprimer ce fichier?\n\n'+item.name;
+if(!confirm(message))return;try{
+const allItems=await getAllItems(),ids=new Set([item.id]);
+let changed=true;while(changed){
+changed=false;for(const entry of allItems)if(ids.has(entry.parentId)&&!ids.has(entry.id)){
+ids.add(entry.id);
+changed=true}}
+await deleteItems([...ids]);
+if(lastFileId&&ids.has(lastFileId)){lastFileId=null;
+try{localStorage.removeItem('phoenixLastFile')}
+catch(error){
+}}
+await renderFiles();
+setStatus('Élément supprimé.')}catch(error){
+setStatus('Impossible de supprimer cet élément.')}}
+async function openFile(id){
+try{await saveCurrentFile();
+const item=await getItem(id);
+if(!item||item.type!=='file')return;currentFile=item;
+lastFileId=item.id;try{
+localStorage.setItem('phoenixLastFile',item.id)}
+catch(error){}
+editor.value=item.content||'';
+revision++;$('currentFilename').textContent='📄 '+item.name;
+tab('Code');showPage('editor');
+setStatus('Fichier ouvert : '+item.name)}
+catch(error){setStatus('Impossible d’ouvrir le fichier.')}
+}
+$('openEditor').addEventListener('click',async()=>{if(currentFile){
+showPage('editor');tab('Code');
+return}
+if(lastFileId){const item=await getItem(lastFileId).catch(()=>null);
+if(item&&item.type==='file'){
+await openFile(item.id);return}
+}askName('file')}
+);
+function queueSave(id,content){saveQueue=saveQueue.catch(()=>{
+}
+).then(async()=>{const item=await getItem(id);
+if(!item)return;item.content=content;
+item.updated=Date.now();
+await putItem(item)});
+return saveQueue}
+async function saveCurrentFile(){clearTimeout(saveTimer);
+if(!currentFile)return;const id=currentFile.id,content=editor.value,savedRevision=revision;
+await queueSave(id,content);
+if(currentFile&&currentFile.id===id&&revision===savedRevision)setStatus('Code sauvegardé automatiquement.')}
+editor.addEventListener('input',()=>{
+revision++;
+clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveCurrentFile().catch(()=>setStatus('Erreur de sauvegarde. Exporte ton fichier.')),300)}
+);
+$('backFiles').addEventListener('click',async()=>{
+try{
+await saveCurrentFile();currentFile=null;
+showPage('files');await renderFiles()}
+catch(error){
+setStatus('Sauvegarde impossible. Exporte ton code avant de quitter.')}}
+);
+function downloadHTML(content,filename){const blob=new Blob([content],{
+type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+a.href=url;
+a.download=filename;document.body.appendChild(a);
+a.click();
+a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportFile(item){downloadHTML(item.content||'',item.name);
+setStatus('Fichier prêt à télécharger : '+item.name)}
+$('save').addEventListener('click',async()=>{if(!currentFile)return;
+try{
+await saveCurrentFile();downloadHTML(editor.value,currentFile.name);
+setStatus('Fichier HTML prêt à enregistrer.')}catch(error){
+setStatus('Sauvegarde locale impossible.');
+downloadHTML(editor.value,currentFile.name)}}
+);
+$('import').addEventListener('change',async event=>{const files=[...event.target.files];
+if(!files.length)return;try{
+const allItems=await getAllItems();
+for(const file of files){if(!/\.html?$/i.test(file.name))continue;
+if(allItems.some(item=>item.parentId===currentFolder&&item.name.toLowerCase()===file.name.toLowerCase())){
+setStatus('Fichier déjà présent : '+file.name);continue}
+const content=await file.text(),item={id:newId(),parentId:currentFolder,name:file.name,type:'file',content,updated:Date.now()}
+;
+await putItem(item);allItems.push(item)}
+await renderFiles();
+setStatus('Importation terminée.')}catch(error){
+setStatus('Erreur pendant l’importation.')}event.target.value=''}
+);
+function render(){logs.textContent='Aucune erreur détectée.';
+const bridge='<script>(function(){function send(type,args){try{parent.postMessage({phoenixPocket:true,type:type,message:Array.from(args).map(x=>{try{return typeof x==="object"?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(" ")},"*")}catch(e){}}window.addEventListener("error",e=>send("Erreur",[e.message+" (ligne "+e.lineno+")"]));window.addEventListener("unhandledrejection",e=>send("Promesse rejetée",[e.reason]));for(const level of ["log","warn","error"]){const old=console[level];console[level]=function(){send(level,arguments);old.apply(console,arguments)}}})();<\/script>';
+let source=editor.value;const head=/<head\b[^>]*>/i;
+if(head.test(source))source=source.replace(head,m=>m+bridge);else source=bridge+source;
+frame.srcdoc=source;
+setStatus('Aperçu actualisé.')}
+window.addEventListener('message',event=>{
+if(event.source!==frame.contentWindow||!event.data||event.data.phoenixPocket!==true)return;
+const line='['+event.data.type+'] '+String(event.data.message).slice(0,2000);logs.textContent=logs.textContent==='Aucune erreur détectée.'?line:logs.textContent+'\n'+line}
+);
+$('tabCode').addEventListener('click',()=>tab('Code'));
+$('tabPreview').addEventListener('click',()=>{
+render();tab('Preview')}
+);
+$('tabConsole').addEventListener('click',()=>tab('Console'));$('run').addEventListener('click',()=>{
+render();tab('Preview')}
+);
+async function init(){try{
+await openDB();
+try{lastFileId=localStorage.getItem('phoenixLastFile')}
+catch(error){}
+await renderFiles();
+showPage('files');setStatus('Phoenix Code est prêt.')}
+catch(error){
+setStatus('Stockage local indisponible. Ouvre Phoenix Code dans un navigateur compatible.');$('newFile').disabled=true;
+$('newFolder').disabled=true;$('openEditor').disabled=true}
+}
+init();
+}
+)();
+</script></body></html>
