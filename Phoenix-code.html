@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <title>Phoenix Pocket</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #101827;
+      color: #e8eefb;
+      font: 15px system-ui, -apple-system, sans-serif;
+    }
+
+    header {
+      padding: 14px 16px;
+      background: #182438;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 19px;
+      margin: 0;
+      color: #ffbd66;
+    }
+
+    .sub {
+      font-size: 11px;
+      color: #a7b7d0;
+    }
+
+    button,
+    .filelabel {
+      border: 1px solid #40516a;
+      background: #273750;
+      color: #fff;
+      border-radius: 11px;
+      padding: 12px 14px;
+      font: 600 14px system-ui;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    .filelabel:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid #ffbd66;
+    }
+
+    button.primary {
+      background: #f4a340;
+      color: #172033;
+      border: 0;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 0 12px 10px;
+    }
+
+    .tabs button {
+      flex: 1;
+    }
+
+    .tabs .active {
+      background: #f4a340;
+      color: #172033;
+      border-color: #f4a340;
+    }
+
+    main {
+      padding: 0 12px 16px;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    textarea {
+      display: block;
+      width: 100%;
+      height: calc(100dvh - 245px);
+      min-height: 280px;
+      resize: vertical;
+      background: #0a111e;
+      color: #d4e7ff;
+      border: 1px solid #40516a;
+      border-radius: 12px;
+      padding: 14px;
+      font: 13px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+      tab-size: 2;
+    }
+
+    iframe {
+      width: 100%;
+      height: calc(100dvh - 245px);
+      min-height: 280px;
+      background: white;
+      border: 1px solid #40516a;
+      border-radius: 12px;
+    }
+
+    .console {
+      background: #080e19;
+      color: #c9d6e8;
+      min-height: 80px;
+      max-height: 180px;
+      overflow: auto;
+      border-radius: 10px;
+      padding: 12px;
+      font: 12px/1.5 monospace;
+      white-space: pre-wrap;
+    }
+
+    .hint {
+      color: #a7b7d0;
+      font-size: 12px;
+      margin: 8px 2px;
+    }
+
+    .status {
+      color: #b9c9dc;
+      font-size: 12px;
+      padding: 0 14px 12px;
+    }
+
+    input[type=file] {
+      display: none;
+    }
+
+    @media (min-width: 850px) {
+      textarea,
+      iframe {
+        height: 65vh;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div>
+      <h1>🔥 Phoenix Pocket</h1>
+      <div class="sub">Éditeur HTML mobile</div>
+    </div>
+    <span class="sub">HTML • CSS • JS</span>
+  </header>
+
+  <div class="toolbar">
+    <label class="filelabel" for="import">📂 Ouvrir</label>
+    <input id="import" type="file" accept=".html,.htm,text/html">
+    <button id="save" type="button">💾 Enregistrer</button>
+    <button class="primary" id="run" type="button">▶ Tester</button>
+  </div>
+
+  <nav class="tabs" aria-label="Sections">
+    <button id="tabCode" class="active" type="button">📝 CODE</button>
+    <button id="tabPreview" type="button">🌐 APERÇU</button>
+    <button id="tabConsole" type="button">⚠ CONSOLE</button>
+  </nav>
+
+  <main>
+
+    <section id="codePanel" class="panel active">
+      <textarea
+        id="editor"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        autocorrect="off"
+        aria-label="Code HTML"
+      ></textarea>
+
+      <p class="hint">
+        Le code est sauvegardé automatiquement sur cet appareil.
+        Le bouton Tester actualise l’aperçu.
+      </p>
+    </section>
+
+    <section id="previewPanel" class="panel">
+      <iframe
+        id="preview"
+        title="Aperçu HTML"
+        sandbox="allow-scripts allow-modals"
+      ></iframe>
+
+      <p class="hint">
+        Aperçu isolé pour tester ton HTML et JavaScript.
+      </p>
+    </section>
+
+    <section id="consolePanel" class="panel">
+      <div id="logs" class="console" aria-live="polite">
+        Aucune erreur détectée.
+      </div>
+    </section>
+
+  </main>
+
+  <div id="status" class="status" aria-live="polite">
+    Prêt.
+  </div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      const $ = id => document.getElementById(id),
+        editor = $('editor'),
+        frame = $('preview'),
+        logs = $('logs'),
+        status = $('status');
+
+      const sample = '<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Mon test</title>\n<style>body{font-family:Arial;text-align:center;padding:30px;background:#eef4ff}button{padding:12px}</style>\n</head>\n<body>\n<h1>Bonjour 👋</h1>\n<button onclick="alert(\'Ça fonctionne !\')">Tester</button>\n</body>\n</html>';
+
+      try {
+        editor.value = localStorage.getItem('phoenixPocketCode') || sample;
+      } catch(e) {
+        editor.value = sample;
+      }
+
+      let filename = 'mon-test.html';
+
+      function tab(which) {
+        for (const name of ['Code', 'Preview', 'Console']) {
+          $('tab' + name).classList.toggle('active', name === which);
+          $(name.toLowerCase() + 'Panel').classList.toggle('active', name === which);
+        }
+      }
+
+      $('tabCode').addEventListener('click', () => tab('Code'));
+
+      $('tabPreview').addEventListener('click', () => {
+        render();
+        tab('Preview');
+      });
+
+      $('tabConsole').addEventListener('click', () => tab('Console'));
+
+      let timer;
+
+      editor.addEventListener('input', () => {
+        clearTimeout(timer);
+
+        timer = setTimeout(() => {
+          try {
+            localStorage.setItem('phoenixPocketCode', editor.value);
+            status.textContent = 'Code sauvegardé localement.';
+          } catch(e) {
+            status.textContent = 'Sauvegarde locale indisponible : utilise Enregistrer.';
+          }
+        }, 300);
+      });
+
+      function render() {
+        logs.textContent = 'Aucune erreur détectée.';
+
+        const bridge = '<script>(function(){function send(type,args){try{parent.postMessage({phoenixPocket:true,type:type,message:Array.from(args).map(x=>{try{return typeof x==="object"?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(" ")},"*")}catch(e){}}window.addEventListener("error",e=>send("Erreur",[e.message+" (ligne "+e.lineno+")"]));window.addEventListener("unhandledrejection",e=>send("Promesse rejetée",[e.reason]));for(const level of ["log","warn","error"]){const old=console[level];console[level]=function(){send(level,arguments);old.apply(console,arguments)}}})();<\/script>';
+
+        let source = editor.value;
+
+        const head = /<head\b[^>]*>/i;
+
+        if (head.test(source)) {
+          source = source.replace(head, m => m + bridge);
+        } else {
+          source = bridge + source;
+        }
+
+        frame.srcdoc = source;
+        status.textContent = 'Aperçu actualisé.';
+      }
+
+      window.addEventListener('message', e => {
+        if (
+          e.source !== frame.contentWindow ||
+          !e.data ||
+          e.data.phoenixPocket !== true
+        ) return;
+
+        const line = '[' + e.data.type + '] ' +
+          String(e.data.message).slice(0, 2000);
+
+        logs.textContent =
+          logs.textContent === 'Aucune erreur détectée.'
+            ? line
+            : logs.textContent + '\n' + line;
+      });
+
+      $('run').addEventListener('click', () => {
+        render();
+        tab('Preview');
+      });
+
+      $('import').addEventListener('change', async e => {
+        const file = e.target.files && e.target.files[0];
+
+        if (!file) return;
+
+        try {
+          editor.value = await file.text();
+
+          filename =
+            file.name.endsWith('.html') ||
+            file.name.endsWith('.htm')
+              ? file.name
+              : 'mon-test.html';
+
+          try {
+            localStorage.setItem('phoenixPocketCode', editor.value);
+          } catch(_) {}
+
+          tab('Code');
+          status.textContent = 'Fichier ouvert : ' + filename;
+
+        } catch(err) {
+          status.textContent = 'Impossible de lire le fichier.';
+        }
+
+        e.target.value = '';
+      });
+
+      $('save').addEventListener('click', () => {
+        const blob = new Blob(
+          [editor.value],
+          { type: 'text/html;charset=utf-8' }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+
+        a.href = url;
+        a.download = filename;
+
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        status.textContent = 'Fichier HTML prêt à enregistrer.';
+      });
+
+      render();
+
+    })();
+  </script>
+
+</body>
+</html>
