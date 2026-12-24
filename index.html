@@ -3,317 +3,441 @@
 <link rel="icon" type="image/png" href="Phoenix-code.png">
 <link rel="apple-touch-icon" sizes="180x180" href="Phoenix-code.png">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101827;color:#e8eefb;font:15px system-ui,-apple-system,sans-serif}header{padding:14px 16px;background:#182438;display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:19px;margin:0;color:#ffbd66}.sub{font-size:11px;color:#a7b7d0}button,.filelabel{border:1px solid #40516a;background:#273750;color:#fff;border-radius:11px;padding:12px 14px;font:600 14px system-ui;cursor:pointer}button:focus-visible,.filelabel:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #ffbd66}button.primary{background:#f4a340;color:#172033;border:0}button.danger{background:#642c36;border-color:#a64c59}button:disabled{opacity:.5;cursor:not-allowed}.toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px}.tabs{display:flex;gap:8px;padding:0 12px 10px}.tabs button{flex:1}.tabs .active{background:#f4a340;color:#172033;border-color:#f4a340}main{padding:0 12px 16px}.page,.panel{display:none}.page.active,.panel.active{display:block}.sectiontitle{font-size:18px;color:#ffbd66;margin:16px 2px}.breadcrumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:12px 0}.breadcrumb button{padding:8px 10px;font-size:12px}.filelist{display:flex;flex-direction:column;gap:10px}.fileitem{background:#182438;border:1px solid #40516a;border-radius:12px;padding:12px;display:flex;align-items:center;gap:10px;position:relative}.fileopen{flex:1;min-width:0;text-align:left;background:transparent;border:0;padding:4px;overflow-wrap:anywhere}.fileactions{display:flex;gap:5px}.fileactions button{padding:9px;font-size:14px}.draghandle{padding:9px;font-size:19px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.draghandle:active{cursor:grabbing}.fileitem.drop-target,.breadcrumb .drop-target{outline:3px solid #f4a340;background:#30435e}.fileitem.dragging{opacity:.45}.dragghost{position:fixed;z-index:9999;pointer-events:none;background:#273750;color:white;border:2px solid #f4a340;border-radius:10px;padding:12px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:0 8px 25px #0008}.empty{text-align:center;padding:45px 15px;color:#a7b7d0;background:#182438;border-radius:12px;border:1px dashed #40516a}.filename{color:#ffbd66;font-size:14px;padding:8px 14px;overflow-wrap:anywhere}textarea{display:block;width:100%;height:calc(100dvh - 280px);min-height:280px;resize:vertical;background:#0a111e;color:#d4e7ff;border:1px solid #40516a;border-radius:12px;padding:14px;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}iframe{width:100%;height:calc(100dvh - 280px);min-height:280px;background:white;border:1px solid #40516a;border-radius:12px}.console{background:#080e19;color:#c9d6e8;min-height:80px;max-height:180px;overflow:auto;border-radius:10px;padding:12px;font:12px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere}.hint{color:#a7b7d0;font-size:12px;margin:8px 2px}.status{color:#b9c9dc;font-size:12px;padding:0 14px 12px}input[type=file]{display:none}dialog{background:#182438;color:#e8eefb;border:1px solid #40516a;border-radius:15px;padding:20px;width:min(90%,400px)}dialog::backdrop{background:rgba(0,0,0,.7)}dialog h2{margin-top:0;color:#ffbd66;font-size:19px}dialog input{width:100%;background:#0a111e;color:white;border:1px solid #40516a;border-radius:9px;padding:12px;font-size:15px}.dialogactions{display:flex;gap:8px;justify-content:flex-end;margin-top:15px}@media(min-width:850px){textarea,iframe{height:65vh}}
+:root{
+  --bg:#101827;--surface:#182438;--surface-2:#223149;--border:#2d3d54;--border-strong:#40516a;
+  --text:#e8eefb;--muted:#a7b7d0;--amber:#f4a340;--amber-soft:#ffbd66;--ink-amber:#172033;
+  --danger-bg:#4c212a;--danger-border:#a64c59;--warn:#ffbd66;--err:#ff7b7b;--ok:#7ee2a8;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)
+}
+*{box-sizing:border-box}
+html,body{height:100dvh;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,sans-serif;display:flex;flex-direction:column}
+header,.status{flex-shrink:0}
+header{padding:calc(12px + var(--safe-top)) 16px 12px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:19px;margin:0;color:var(--amber-soft)}
+.sub{font-size:11px;color:var(--muted)}
+button,.filelabel{border:1px solid var(--border-strong);background:var(--surface-2);color:#fff;border-radius:11px;padding:11px 14px;font:600 14px system-ui;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover,.filelabel:hover{background:#2d405d}
+button:focus-visible,.filelabel:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--amber-soft);outline-offset:1px}
+button.primary{background:var(--amber);color:var(--ink-amber);border:0}
+button.primary:hover{background:var(--amber-soft)}
+button.ghost{background:transparent;border-color:var(--border);color:var(--muted)}
+button.ghost:hover{background:var(--surface-2);color:#fff}
+button.danger{background:var(--danger-bg);border-color:var(--danger-border);color:#ffd6dc}
+button.danger:hover{background:#642c36}
+button:disabled{opacity:.5;cursor:not-allowed}
+.toolbar,.tabs,.filename,.breadcrumb,.sectiontitle,.hint{flex-shrink:0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;align-items:center}
+.tabs{display:flex;gap:8px;padding:0 12px 10px}
+.tabs button{flex:1;position:relative}
+.tabs .active{background:var(--surface-2);color:var(--amber-soft);border-color:var(--amber);box-shadow:inset 0 -3px 0 var(--amber)}
+.tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:999px;font-size:11px;background:#7c2430;color:#fff}
+main{padding:0 12px 12px;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.page,.panel{display:none;flex:1;min-height:0;flex-direction:column}
+.page.active,.panel.active{display:flex}
+.sectiontitle{font-size:18px;color:var(--amber-soft);margin:12px 2px 8px}
+.breadcrumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0}
+.breadcrumb button{padding:8px 10px;font-size:12px}
+.filelist{display:flex;flex-direction:column;gap:9px;flex:1;min-height:0;overflow:auto;padding-right:2px}
+.fileitem{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;position:relative;flex-shrink:0}
+.fileopen{flex:1;min-width:0;text-align:left;background:transparent;border:0;padding:6px;display:flex;align-items:center;gap:8px}
+.fileopen:hover{background:rgba(255,255,255,.03)}
+.filename-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.badge{flex-shrink:0;font-size:11px;padding:2px 7px;border-radius:999px;background:var(--surface-2);color:var(--muted);border:1px solid var(--border)}
+.fileactions{display:flex;gap:4px;flex-shrink:0}
+.fileactions button{padding:8px 9px;font-size:14px}
+.draghandle{padding:9px 10px;font-size:18px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--muted)}
+.draghandle:active{cursor:grabbing;color:var(--amber-soft)}
+.fileitem.drop-target,.breadcrumb .drop-target{outline:3px solid var(--amber);background:#30435e}
+.fileitem.dragging{opacity:.45}
+.dragghost{position:fixed;z-index:9999;pointer-events:none;background:var(--surface-2);color:#fff;border:2px solid var(--amber);border-radius:10px;padding:10px 14px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:0 8px 25px #0008}
+.empty{text-align:center;padding:42px 16px;color:var(--muted);background:var(--surface);border-radius:12px;border:1px dashed var(--border-strong)}
+.filename{color:var(--amber-soft);font-size:14px;padding:4px 14px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+textarea{display:block;width:100%;flex:1;min-height:180px;height:auto;resize:none;overflow:auto;background:#0a111e;color:#d4e7ff;border:1px solid var(--border-strong);border-radius:12px;padding:14px;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}
+.preview-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;color:var(--muted);flex-shrink:0}
+iframe{width:100%;flex:1;min-height:180px;height:auto;background:#fff;border:1px solid var(--border-strong);border-radius:12px}
+.console{background:#080e19;color:#c9d6e8;flex:1;min-height:140px;max-height:none;overflow:auto;border:1px solid var(--border);border-radius:12px;padding:12px;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.log-line{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.log-error{color:var(--err)}
+.log-warn{color:var(--warn)}
+.log-info{color:var(--ok)}
+.hint{color:var(--muted);font-size:12px;margin:8px 2px}
+.status{color:#b9c9dc;font-size:12px;padding:8px 16px calc(10px + var(--safe-bottom));background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
+input[type=file]{display:none}
+dialog{background:var(--surface);color:var(--text);border:1px solid var(--border-strong);border-radius:15px;padding:20px;width:min(92vw,420px)}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+dialog h2{margin:0 0 12px;color:var(--amber-soft);font-size:18px}
+dialog input,dialog select{width:100%;background:#0a111e;color:#fff;border:1px solid var(--border-strong);border-radius:9px;padding:12px;font-size:15px}
+.field-error{color:var(--err);font-size:12px;min-height:18px;margin-top:6px}
+.dialogactions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+@media(min-width:850px){
+  textarea,iframe{min-height:260px}
+}
 </style></head><body>
-<header><div><h1>🔥 Phoenix Code</h1><div class="sub">Éditeur HTML mobile</div></div><span class="sub">HTML • CSS • JS</span></header>
-<div id="filesPage" class="page active"><div class="toolbar"><button class="primary" id="openEditor" type="button">💻 Éditeur</button><button class="primary" id="newFile" type="button">📄 Nouveau fichier</button><button id="newFolder" type="button">📁 Nouveau dossier</button><label class="filelabel" for="import">📂 Importer</label><input id="import" type="file" accept=".html,.htm,text/html" multiple></div><main><h2 class="sectiontitle">📁 Mes fichiers</h2><nav id="breadcrumb" class="breadcrumb" aria-label="Emplacement actuel"></nav><p class="hint">Maintiens la poignée ☰ et glisse un fichier ou un dossier sur un dossier pour le déplacer.</p><div id="fileList" class="filelist"></div></main></div>
-<div id="editorPage" class="page"><div class="toolbar"><button id="backFiles" type="button">📁 Mes fichiers</button><button id="save" type="button">💾 Enregistrer</button><button class="primary" id="run" type="button">▶ Tester</button></div><div id="currentFilename" class="filename"></div><nav class="tabs" aria-label="Sections"><button id="tabCode" class="active" type="button">📝 CODE</button><button id="tabPreview" type="button">🌐 APERÇU</button><button id="tabConsole" type="button">⚠ CONSOLE</button></nav><main><section id="codePanel" class="panel active"><textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code HTML"></textarea><p class="hint">Le code est sauvegardé automatiquement. Le bouton Tester actualise l'aperçu.</p></section><section id="previewPanel" class="panel"><iframe id="preview" title="Aperçu HTML" sandbox="allow-scripts allow-modals"></iframe><p class="hint">Aperçu isolé pour tester ton HTML et JavaScript.</p></section><section id="consolePanel" class="panel"><div id="logs" class="console" aria-live="polite">Aucune erreur détectée.</div></section></main></div>
-<dialog id="nameDialog"><form id="nameForm"><h2 id="dialogTitle">Nouveau fichier</h2><input id="nameInput" type="text" placeholder="Nom" maxlength="150" required><div class="dialogactions"><button id="cancelDialog" type="button">Annuler</button><button class="primary" type="submit">Confirmer</button></div></form></dialog><div id="status" class="status" aria-live="polite">Chargement...</div>
+<header><div><h1>🔥 Phoenix Code</h1><div class="sub">Éditeur HTML mobile &amp; bureau</div></div><span class="sub">HTML • CSS • JS</span></header>
+<div id="filesPage" class="page active">
+  <div class="toolbar">
+    <button class="primary" id="newFile" type="button">📄 Nouveau fichier</button>
+    <button id="openEditor" type="button">💻 Éditeur</button>
+    <button class="ghost" id="newFolder" type="button">📁 Dossier</button>
+    <label class="filelabel ghost" for="import">📂 Importer</label>
+    <input id="import" type="file" accept=".html,.htm,text/html" multiple>
+  </div>
+  <main>
+    <h2 class="sectiontitle">📁 Mes fichiers</h2>
+    <nav id="breadcrumb" class="breadcrumb" aria-label="Emplacement actuel"></nav>
+    <p class="hint">Glisse la poignée ☰ sur un dossier ou utilise ↪ pour déplacer un élément.</p>
+    <div id="fileList" class="filelist"></div>
+  </main>
+</div>
+<div id="editorPage" class="page">
+  <div class="toolbar">
+    <button class="ghost" id="backFiles" type="button">📁 Fichiers</button>
+    <button id="save" type="button">💾 Exporter</button>
+    <button class="primary" id="run" type="button">▶ Tester</button>
+  </div>
+  <div id="currentFilename" class="filename"></div>
+  <nav class="tabs" aria-label="Sections">
+    <button id="tabCode" class="active" type="button">📝 CODE</button>
+    <button id="tabPreview" type="button">🌐 APERÇU</button>
+    <button id="tabConsole" type="button">⚠ CONSOLE<span id="errBadge" class="tab-badge" hidden>0</span></button>
+  </nav>
+  <main>
+    <section id="codePanel" class="panel active">
+      <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code HTML"></textarea>
+      <p class="hint">Sauvegarde automatique active. « Tester » actualise l'aperçu isolé.</p>
+    </section>
+    <section id="previewPanel" class="panel">
+      <div class="preview-bar">
+        <span id="previewMeta">Aperçu isolé (sandbox)</span>
+        <button class="ghost" id="refreshPreview" type="button" style="padding:6px 10px;font-size:12px">↻ Recharger</button>
+      </div>
+      <iframe id="preview" title="Aperçu HTML" sandbox="allow-scripts allow-modals"></iframe>
+    </section>
+    <section id="consolePanel" class="panel">
+      <div class="preview-bar">
+        <span>Journal d'exécution</span>
+        <button class="ghost" id="clearLogs" type="button" style="padding:6px 10px;font-size:12px">Effacer</button>
+      </div>
+      <div id="logs" class="console" aria-live="polite">Aucune erreur détectée.</div>
+    </section>
+  </main>
+</div>
+<dialog id="nameDialog">
+  <form id="nameForm">
+    <h2 id="dialogTitle">Nouveau fichier</h2>
+    <input id="nameInput" type="text" placeholder="Nom" maxlength="150" required>
+    <div id="nameError" class="field-error" role="alert"></div>
+    <div class="dialogactions">
+      <button class="ghost" id="cancelDialog" type="button">Annuler</button>
+      <button class="primary" type="submit">Confirmer</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="moveDialog">
+  <form id="moveForm">
+    <h2>Déplacer l'élément</h2>
+    <select id="moveSelect" aria-label="Dossier de destination"></select>
+    <div class="dialogactions">
+      <button class="ghost" id="cancelMove" type="button">Annuler</button>
+      <button class="primary" type="submit">Déplacer</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="confirmDialog">
+  <form id="confirmForm">
+    <h2 id="confirmTitle">Confirmer la suppression</h2>
+    <p id="confirmText" class="hint" style="margin:0 0 12px;font-size:14px;color:var(--text)"></p>
+    <div class="dialogactions">
+      <button class="ghost" id="cancelConfirm" type="button">Annuler</button>
+      <button class="danger" type="submit">Supprimer</button>
+    </div>
+  </form>
+</dialog>
+<div id="status" class="status" aria-live="polite"><span id="statusText">Chargement...</span><span id="dragHint" class="sub"></span></div>
 <script>
 (function(){
 'use strict';
-const $=id=>document.getElementById(id),editor=$('editor'),frame=$('preview'),logs=$('logs'),status=$('status'),DB_NAME='PhoenixCodeDB',STORE_NAME='items';
-let db=null,currentFolder=null,currentFile=null,lastFileId=null,saveTimer=null,pendingAction=null,saveQueue=Promise.resolve(),revision=0,dragState=null,dragGhost=null,dropTarget=null,suppressClickUntil=0;
+const $=id=>document.getElementById(id),editor=$('editor'),frame=$('preview'),logs=$('logs'),statusText=$('statusText'),dragHint=$('dragHint'),DB_NAME='PhoenixCodeDB',STORE_NAME='items';
+let db=null,currentFolder=null,currentFile=null,lastFileId=null,saveTimer=null,pendingAction=null,pendingMoveItem=null,pendingDeleteItem=null,saveQueue=Promise.resolve(),revision=0,dragState=null,dragGhost=null,dropTarget=null,suppressClickUntil=0,errorCount=0;
 const sample=`<!doctype html>
 <html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mon test</title><style>body{font-family:Arial;text-align:center;padding:30px;background:#eef4ff}button{padding:12px}</style></head><body><h1>Bonjour 👋</h1><button onclick="alert('Ça fonctionne !')">Tester</button></body></html>`;
-function setStatus(message){status.textContent=message}
+function setStatus(message){statusText.textContent=message}
+function setErrorCount(n){
+  errorCount=n;
+  const badge=$('errBadge');
+  badge.textContent=String(n);
+  badge.hidden=n===0;
+}
 function openDB(){return new Promise((resolve,reject)=>{
-const request=indexedDB.open(DB_NAME,1);
-request.onupgradeneeded=e=>{const database=e.target.result;
-if(!database.objectStoreNames.contains(STORE_NAME))database.createObjectStore(STORE_NAME,{
-keyPath:'id'})}
-;request.onsuccess=()=>{
-db=request.result;
-resolve()};
-request.onerror=()=>reject(request.error)}
-)}
-function getAllItems(){
-return new Promise((resolve,reject)=>{const request=db.transaction(STORE_NAME,'readonly').objectStore(STORE_NAME).getAll();
-request.onsuccess=()=>resolve(request.result);
-request.onerror=()=>reject(request.error)})}
-function getItem(id){
-return new Promise((resolve,reject)=>{const request=db.transaction(STORE_NAME,'readonly').objectStore(STORE_NAME).get(id);
-request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)}
-)}
-function putItem(item){return new Promise((resolve,reject)=>{
-const transaction=db.transaction(STORE_NAME,'readwrite');
-transaction.objectStore(STORE_NAME).put(item);transaction.oncomplete=()=>resolve();
-transaction.onerror=()=>reject(transaction.error);transaction.onabort=()=>reject(transaction.error)}
-)}
-function deleteItems(ids){return new Promise((resolve,reject)=>{
-const transaction=db.transaction(STORE_NAME,'readwrite'),store=transaction.objectStore(STORE_NAME);
-for(const id of ids)store.delete(id);transaction.oncomplete=()=>resolve();
-transaction.onerror=()=>reject(transaction.error);transaction.onabort=()=>reject(transaction.error)}
-)}
+  const request=indexedDB.open(DB_NAME,1);
+  request.onupgradeneeded=e=>{const database=e.target.result;if(!database.objectStoreNames.contains(STORE_NAME))database.createObjectStore(STORE_NAME,{keyPath:'id'})};
+  request.onsuccess=()=>{db=request.result;resolve()};
+  request.onerror=()=>reject(request.error)
+})}
+function getAllItems(){return new Promise((resolve,reject)=>{const r=db.transaction(STORE_NAME,'readonly').objectStore(STORE_NAME).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function getItem(id){return new Promise((resolve,reject)=>{const r=db.transaction(STORE_NAME,'readonly').objectStore(STORE_NAME).get(id);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+function putItem(item){return new Promise((resolve,reject)=>{const t=db.transaction(STORE_NAME,'readwrite');t.objectStore(STORE_NAME).put(item);t.oncomplete=()=>resolve();t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}
+function deleteItems(ids){return new Promise((resolve,reject)=>{const t=db.transaction(STORE_NAME,'readwrite'),s=t.objectStore(STORE_NAME);for(const id of ids)s.delete(id);t.oncomplete=()=>resolve();t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}
 function newId(){return crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)}
-function showPage(page){
-$('filesPage').classList.toggle('active',page==='files');$('editorPage').classList.toggle('active',page==='editor')}
-function tab(which){for(const name of ['Code','Preview','Console']){
-$('tab'+name).classList.toggle('active',name===which);
-$(name.toLowerCase()+'Panel').classList.toggle('active',name===which)}}
-function makeButton(text,title,callback){
-const button=document.createElement('button');button.type='button';
-button.textContent=text;button.title=title;
-button.setAttribute('aria-label',title);
-button.addEventListener('click',event=>{if(Date.now()<suppressClickUntil){
-event.preventDefault();
-return}callback()}
-);return button}
+function showPage(page){$('filesPage').classList.toggle('active',page==='files');$('editorPage').classList.toggle('active',page==='editor')}
+function tab(which){for(const name of ['Code','Preview','Console']){$('tab'+name).classList.toggle('active',name===which);$(name.toLowerCase()+'Panel').classList.toggle('active',name===which)}}
+function makeButton(text,title,callback,className=''){
+  const button=document.createElement('button');
+  button.type='button';
+  if(className)button.className=className;
+  button.textContent=text;button.title=title;button.setAttribute('aria-label',title);
+  button.addEventListener('click',event=>{if(Date.now()<suppressClickUntil){event.preventDefault();return}callback()});
+  return button
+}
 function renderBreadcrumb(allItems){
-const container=$('breadcrumb');container.replaceChildren();
-const path=[];
-let folderId=currentFolder;const visited=new Set();
-while(folderId&&!visited.has(folderId)){visited.add(folderId);
-const folder=allItems.find(item=>item.id===folderId);
-if(!folder||folder.type!=='folder')break;path.unshift(folder);
-folderId=folder.parentId}
-const home=makeButton('🏠 Accueil','Retour à la racine',()=>{currentFolder=null;
-renderFiles()});
-home.dataset.folderId='root';
-container.appendChild(home);for(const folder of path){
-const separator=document.createElement('span');separator.textContent='›';
-container.appendChild(separator);
-const button=makeButton(folder.name,folder.name,()=>{currentFolder=folder.id;
-renderFiles()}
-);button.dataset.folderId=folder.id;
-container.appendChild(button)}}
+  const container=$('breadcrumb');container.replaceChildren();
+  const path=[];let folderId=currentFolder;const visited=new Set();
+  while(folderId&&!visited.has(folderId)){visited.add(folderId);const folder=allItems.find(item=>item.id===folderId);if(!folder||folder.type!=='folder')break;path.unshift(folder);folderId=folder.parentId}
+  const home=makeButton('🏠 Accueil','Retour à la racine',()=>{currentFolder=null;renderFiles()},'ghost');
+  home.dataset.folderId='root';container.appendChild(home);
+  for(const folder of path){
+    const sep=document.createElement('span');sep.textContent='›';sep.className='sub';container.appendChild(sep);
+    const btn=makeButton(folder.name,folder.name,()=>{currentFolder=folder.id;renderFiles()},'ghost');
+    btn.dataset.folderId=folder.id;container.appendChild(btn)
+  }
+}
 async function renderFiles(){
-try{const allItems=await getAllItems(),items=allItems.filter(item=>item.parentId===currentFolder).sort((a,b)=>a.type!==b.type?(a.type==='folder'?-1:1):a.name.localeCompare(b.name,'fr'));
-renderBreadcrumb(allItems);
-const list=$('fileList');list.replaceChildren();
-if(!items.length){const empty=document.createElement('div');
-empty.className='empty';
-empty.textContent='📁 Ce dossier est vide. Crée un fichier ou un dossier.';list.appendChild(empty);
-return}
-for(const item of items){const row=document.createElement('div');
-row.className='fileitem';row.dataset.itemId=item.id;
-if(item.type==='folder')row.dataset.folderId=item.id;
-const handle=document.createElement('button');handle.type='button';
-handle.className='draghandle';
-handle.textContent='☰';handle.title='Glisser pour déplacer '+item.name;
-handle.setAttribute('aria-label','Déplacer '+item.name);handle.addEventListener('pointerdown',event=>startDrag(event,item,row,handle));
-const open=makeButton((item.type==='folder'?'📁 ':'📄 ')+item.name,'Ouvrir '+item.name,async()=>{
-if(item.type==='folder'){currentFolder=item.id;
-await renderFiles()}
-else await openFile(item.id)});
-open.className='fileopen';const actions=document.createElement('div');
-actions.className='fileactions';
-actions.appendChild(makeButton('✏️','Renommer '+item.name,()=>askName('rename',item)));if(item.type==='file')actions.appendChild(makeButton('📤','Exporter '+item.name,()=>exportFile(item)));
-actions.appendChild(makeButton('🗑️','Supprimer '+item.name,()=>removeItem(item)));
-row.append(handle,open,actions);list.appendChild(row)}
-}catch(error){
-setStatus('Erreur de lecture des fichiers.')}
+  try{
+    const allItems=await getAllItems();
+    const items=allItems.filter(item=>item.parentId===currentFolder).sort((a,b)=>a.type!==b.type?(a.type==='folder'?-1:1):a.name.localeCompare(b.name,'fr'));
+    renderBreadcrumb(allItems);
+    const list=$('fileList');list.replaceChildren();
+    if(!items.length){
+      const empty=document.createElement('div');empty.className='empty';empty.textContent='📁 Ce dossier est vide. Crée un fichier ou un dossier.';list.appendChild(empty);return
+    }
+    for(const item of items){
+      const row=document.createElement('div');row.className='fileitem';row.dataset.itemId=item.id;
+      if(item.type==='folder')row.dataset.folderId=item.id;
+      const handle=makeButton('☰','Glisser pour déplacer '+item.name,null,'draghandle');
+      handle.addEventListener('pointerdown',event=>startDrag(event,item,row,handle));
+      const open=document.createElement('button');open.type='button';open.className='fileopen';open.title='Ouvrir '+item.name;
+      const icon=document.createElement('span');icon.textContent=item.type==='folder'?'📁':'📄';
+      const label=document.createElement('span');label.className='filename-text';label.textContent=item.name;
+      const badge=document.createElement('span');badge.className='badge';badge.textContent=item.type==='folder'?'Dossier':'HTML';
+      open.append(icon,label,badge);
+      open.addEventListener('click',async()=>{if(Date.now()<suppressClickUntil)return;if(item.type==='folder'){currentFolder=item.id;await renderFiles()}else await openFile(item.id)});
+      const actions=document.createElement('div');actions.className='fileactions';
+      actions.appendChild(makeButton('↪','Déplacer '+item.name,()=>openMoveDialog(item,allItems),'ghost'));
+      actions.appendChild(makeButton('✏️','Renommer '+item.name,()=>askName('rename',item),'ghost'));
+      if(item.type==='file')actions.appendChild(makeButton('📤','Exporter '+item.name,()=>exportFile(item),'ghost'));
+      actions.appendChild(makeButton('🗑️','Supprimer '+item.name,()=>askDelete(item),'danger'));
+      row.append(handle,open,actions);list.appendChild(row)
+    }
+  }catch(error){setStatus('Erreur de lecture des fichiers.')}
 }
 function startDrag(event,item,row,handle){
-if(event.button!==0)return;
-event.preventDefault();dragState={
-item,row,handle,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,active:false};
-handle.setPointerCapture(event.pointerId)}
-function moveDrag(event){if(!dragState||event.pointerId!==dragState.pointerId)return;
-const dx=event.clientX-dragState.startX,dy=event.clientY-dragState.startY;
-if(!dragState.active){if(Math.hypot(dx,dy)<7)return;
-dragState.active=true;dragState.row.classList.add('dragging');
-dragGhost=document.createElement('div');
-dragGhost.className='dragghost';dragGhost.textContent=(dragState.item.type==='folder'?'📁 ':'📄 ')+dragState.item.name;
-document.body.appendChild(dragGhost)}
-dragGhost.style.left=(event.clientX+12)+'px';dragGhost.style.top=(event.clientY+12)+'px';
-const element=document.elementFromPoint(event.clientX,event.clientY),target=element?element.closest('[data-folder-id]'):null;if(dropTarget)dropTarget.classList.remove('drop-target');
-dropTarget=target;
-if(dropTarget)dropTarget.classList.add('drop-target')}
+  if(event.button!==0)return;event.preventDefault();
+  dragState={item,row,handle,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,active:false};
+  handle.setPointerCapture(event.pointerId)
+}
+function moveDrag(event){
+  if(!dragState||event.pointerId!==dragState.pointerId)return;
+  const dx=event.clientX-dragState.startX,dy=event.clientY-dragState.startY;
+  if(!dragState.active){
+    if(Math.hypot(dx,dy)<7)return;
+    dragState.active=true;dragState.row.classList.add('dragging');
+    dragGhost=document.createElement('div');dragGhost.className='dragghost';
+    dragGhost.textContent=(dragState.item.type==='folder'?'📁 ':'📄 ')+dragState.item.name;
+    document.body.appendChild(dragGhost);
+    dragHint.textContent='Dépose sur un dossier ou Accueil'
+  }
+  dragGhost.style.left=(event.clientX+12)+'px';dragGhost.style.top=(event.clientY+12)+'px';
+  const el=document.elementFromPoint(event.clientX,event.clientY),target=el?el.closest('[data-folder-id]'):null;
+  if(dropTarget)dropTarget.classList.remove('drop-target');
+  dropTarget=target;
+  if(dropTarget){dropTarget.classList.add('drop-target');dragHint.textContent='Cible : '+(dropTarget.dataset.folderId==='root'?'Accueil':dropTarget.textContent.trim())}
+  else dragHint.textContent='Dépose sur un dossier ou Accueil'
+}
 async function endDrag(event){
-if(!dragState||event.pointerId!==dragState.pointerId)return;
-const state=dragState,wasActive=state.active,destination=dropTarget?dropTarget.dataset.folderId:undefined;cleanupDrag();
-if(!wasActive)return;suppressClickUntil=Date.now()+350;
-if(destination===undefined){
-setStatus('Déplacement annulé.');return}
-await moveItem(state.item.id,destination==='root'?null:destination)}
-function cleanupDrag(){if(!dragState)return;
-dragState.row.classList.remove('dragging');if(dropTarget)dropTarget.classList.remove('drop-target');
-if(dragGhost)dragGhost.remove();
-dragState=null;dragGhost=null;
-dropTarget=null}
+  if(!dragState||event.pointerId!==dragState.pointerId)return;
+  const state=dragState,wasActive=state.active,destination=dropTarget?dropTarget.dataset.folderId:undefined;
+  cleanupDrag();
+  if(!wasActive)return;suppressClickUntil=Date.now()+350;
+  if(destination===undefined){setStatus('Déplacement annulé.');return}
+  await moveItem(state.item.id,destination==='root'?null:destination)
+}
+function cleanupDrag(){
+  if(!dragState)return;
+  dragState.row.classList.remove('dragging');
+  if(dropTarget)dropTarget.classList.remove('drop-target');
+  if(dragGhost)dragGhost.remove();
+  dragHint.textContent='';dragState=null;dragGhost=null;dropTarget=null
+}
 document.addEventListener('pointermove',moveDrag);
 document.addEventListener('pointerup',endDrag);
 document.addEventListener('pointercancel',cleanupDrag);
+
+function getDescendantIds(allItems,folderId){
+  const ids=new Set([folderId]);let changed=true;
+  while(changed){changed=false;for(const entry of allItems)if(ids.has(entry.parentId)&&!ids.has(entry.id)){ids.add(entry.id);changed=true}}
+  return ids
+}
+function openMoveDialog(item,allItems){
+  pendingMoveItem=item;
+  const select=$('moveSelect');select.replaceChildren();
+  const blocked=item.type==='folder'?getDescendantIds(allItems,item.id):new Set();
+  const rootOpt=document.createElement('option');rootOpt.value='';rootOpt.textContent='🏠 Accueil (racine)';select.appendChild(rootOpt);
+  const folders=allItems.filter(x=>x.type==='folder'&&!blocked.has(x.id)).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+  for(const f of folders){const o=document.createElement('option');o.value=f.id;o.textContent='📁 '+f.name;select.appendChild(o)}
+  select.value=item.parentId||'';
+  $('moveDialog').showModal()
+}
+$('cancelMove').addEventListener('click',()=>{$('moveDialog').close();pendingMoveItem=null});
+$('moveForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!pendingMoveItem)return;
+  const dest=$('moveSelect').value||null;
+  const id=pendingMoveItem.id;pendingMoveItem=null;$('moveDialog').close();
+  await moveItem(id,dest)
+});
+
 async function moveItem(itemId,destinationId){
-try{
-const allItems=await getAllItems(),item=allItems.find(entry=>entry.id===itemId);if(!item)return;
-if(item.parentId===destinationId){setStatus('Le fichier est déjà dans ce dossier.');
-return}
-if(item.id===destinationId){setStatus('Impossible de déplacer un dossier dans lui-même.');
-return}
-if(destinationId!==null){const destination=allItems.find(entry=>entry.id===destinationId);
-if(!destination||destination.type!=='folder'){setStatus('Dossier de destination introuvable.');
-return}
-}if(item.type==='folder'){
-let parentId=destinationId;
-const visited=new Set();while(parentId!==null){
-if(parentId===item.id){setStatus('Impossible de déplacer un dossier dans un de ses sous-dossiers.');
-return}
-if(visited.has(parentId)){setStatus('Structure de dossiers invalide.');
-return}
-visited.add(parentId);const parent=allItems.find(entry=>entry.id===parentId);
-if(!parent)break;parentId=parent.parentId}
+  try{
+    const allItems=await getAllItems(),item=allItems.find(entry=>entry.id===itemId);if(!item)return;
+    if(item.parentId===destinationId){setStatus('Déjà dans ce dossier.');return}
+    if(item.id===destinationId){setStatus('Impossible de déplacer un dossier dans lui-même.');return}
+    if(item.type==='folder'&&getDescendantIds(allItems,item.id).has(destinationId)){setStatus('Destination interdite (sous-dossier).');return}
+    if(allItems.some(entry=>entry.parentId===destinationId&&entry.name.toLowerCase()===item.name.toLowerCase()&&entry.id!==item.id)){setStatus('Un élément porte déjà ce nom dans ce dossier.');return}
+    item.parentId=destinationId;item.updated=Date.now();
+    await putItem(item);await renderFiles();setStatus('Déplacé : '+item.name)
+  }catch(error){setStatus('Impossible de déplacer cet élément.')}
 }
-if(allItems.some(entry=>entry.parentId===destinationId&&entry.name.toLowerCase()===item.name.toLowerCase()&&entry.id!==item.id)){setStatus('Un élément porte déjà ce nom dans ce dossier.');
-return}
-item.parentId=destinationId;item.updated=Date.now();
-await putItem(item);await renderFiles();
-setStatus('Déplacé : '+item.name)}
-catch(error){setStatus('Impossible de déplacer cet élément.')}
+function askName(action,item=null){
+  pendingAction={action,item};$('nameError').textContent='';
+  const title=$('dialogTitle'),input=$('nameInput');
+  if(action==='file'){title.textContent='📄 Nouveau fichier';input.value='index.html'}
+  if(action==='folder'){title.textContent='📁 Nouveau dossier';input.value=''}
+  if(action==='rename'){title.textContent='✏️ Renommer';input.value=item.name}
+  $('nameDialog').showModal();input.focus();input.select()
 }
-function askName(action,item=null){pendingAction={
-action,item};
-const title=$('dialogTitle'),input=$('nameInput');
-if(action==='file'){title.textContent='📄 Nouveau fichier';
-input.value='index.html'}
-if(action==='folder'){title.textContent='📁 Nouveau dossier';
-input.value=''}if(action==='rename'){
-title.textContent='✏️ Renommer';
-input.value=item.name}$('nameDialog').showModal();
-input.focus();
-input.select()}
-$('cancelDialog').addEventListener('click',()=>$('nameDialog').close());
-$('nameForm').addEventListener('submit',async event=>{event.preventDefault();
-if(!pendingAction)return;
-const name=$('nameInput').value.trim();if(!name||name==='.'||name==='..'||name.includes('/')||name.includes('\\')){
-alert('Choisis un nom valide, sans / ni \\.');
-return}const {
-action,item}=pendingAction;
-try{
-const allItems=await getAllItems(),parentId=action==='rename'?item.parentId:currentFolder;if(allItems.some(existing=>existing.parentId===parentId&&existing.name.toLowerCase()===name.toLowerCase()&&existing.id!==item?.id)){
-alert('Un élément porte déjà ce nom dans ce dossier.');
-return}if(action==='file'||action==='folder'){
-const newItem={id:newId(),parentId:currentFolder,name,type:action==='folder'?'folder':'file',content:action==='file'?sample:'',updated:Date.now()}
-;
-await putItem(newItem);$('nameDialog').close();
-pendingAction=null;
-if(action==='file')await openFile(newItem.id);else await renderFiles()}
-if(action==='rename'){await putItem({
-...item,name,updated:Date.now()}
-);$('nameDialog').close();
-pendingAction=null;await renderFiles()}
-setStatus('Modification enregistrée.')}
-catch(error){setStatus('Impossible d’enregistrer la modification.')}
-}
-);
+$('cancelDialog').addEventListener('click',()=>{$('nameDialog').close();pendingAction=null});
+$('nameForm').addEventListener('submit',async event=>{
+  event.preventDefault();if(!pendingAction)return;
+  const name=$('nameInput').value.trim(),err=$('nameError');
+  if(!name||name==='.'||name==='..'||name.includes('/')||name.includes('\\')){err.textContent='Nom invalide (sans / ni \\).';return}
+  const {action,item}=pendingAction;
+  try{
+    const allItems=await getAllItems(),parentId=action==='rename'?item.parentId:currentFolder;
+    if(allItems.some(existing=>existing.parentId===parentId&&existing.name.toLowerCase()===name.toLowerCase()&&existing.id!==item?.id)){err.textContent='Ce nom existe déjà ici.';return}
+    if(action==='file'||action==='folder'){
+      const newItem={id:newId(),parentId:currentFolder,name,type:action==='folder'?'folder':'file',content:action==='file'?sample:'',updated:Date.now()};
+      await putItem(newItem);$('nameDialog').close();pendingAction=null;
+      if(action==='file')await openFile(newItem.id);else await renderFiles()
+    }
+    if(action==='rename'){
+      await putItem({...item,name,updated:Date.now()});$('nameDialog').close();pendingAction=null;await renderFiles()
+    }
+    setStatus('Modification enregistrée.')
+  }catch(error){err.textContent='Erreur lors de l’enregistrement.'}
+});
 $('newFile').addEventListener('click',()=>askName('file'));
 $('newFolder').addEventListener('click',()=>askName('folder'));
-async function removeItem(item){
-const message=item.type==='folder'?'Supprimer ce dossier et tous ses fichiers?\n\n'+item.name:'Supprimer ce fichier?\n\n'+item.name;
-if(!confirm(message))return;try{
-const allItems=await getAllItems(),ids=new Set([item.id]);
-let changed=true;while(changed){
-changed=false;for(const entry of allItems)if(ids.has(entry.parentId)&&!ids.has(entry.id)){
-ids.add(entry.id);
-changed=true}}
-await deleteItems([...ids]);
-if(lastFileId&&ids.has(lastFileId)){lastFileId=null;
-try{localStorage.removeItem('phoenixLastFile')}
-catch(error){
-}}
-await renderFiles();
-setStatus('Élément supprimé.')}catch(error){
-setStatus('Impossible de supprimer cet élément.')}}
+
+function askDelete(item){
+  pendingDeleteItem=item;
+  $('confirmTitle').textContent=item.type==='folder'?'Supprimer le dossier ?':'Supprimer le fichier ?';
+  $('confirmText').textContent=item.type==='folder'?`Supprimer « ${item.name} » et tout son contenu ?`:`Supprimer « ${item.name} » ?`;
+  $('confirmDialog').showModal()
+}
+$('cancelConfirm').addEventListener('click',()=>{$('confirmDialog').close();pendingDeleteItem=null});
+$('confirmForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!pendingDeleteItem)return;
+  const item=pendingDeleteItem;pendingDeleteItem=null;$('confirmDialog').close();
+  try{
+    const allItems=await getAllItems(),ids=item.type==='folder'?getDescendantIds(allItems,item.id):new Set([item.id]);
+    await deleteItems([...ids]);
+    if(lastFileId&&ids.has(lastFileId)){lastFileId=null;try{localStorage.removeItem('phoenixLastFile')}catch(_){}}
+    await renderFiles();setStatus('Élément supprimé.')
+  }catch(error){setStatus('Impossible de supprimer cet élément.')}
+});
+
 async function openFile(id){
-try{await saveCurrentFile();
-const item=await getItem(id);
-if(!item||item.type!=='file')return;currentFile=item;
-lastFileId=item.id;try{
-localStorage.setItem('phoenixLastFile',item.id)}
-catch(error){}
-editor.value=item.content||'';
-revision++;$('currentFilename').textContent='📄 '+item.name;
-tab('Code');showPage('editor');
-setStatus('Fichier ouvert : '+item.name)}
-catch(error){setStatus('Impossible d’ouvrir le fichier.')}
+  try{
+    await saveCurrentFile();const item=await getItem(id);if(!item||item.type!=='file')return;
+    currentFile=item;lastFileId=item.id;try{localStorage.setItem('phoenixLastFile',item.id)}catch(_){}
+    editor.value=item.content||'';revision++;$('currentFilename').textContent='📄 '+item.name;
+    tab('Code');showPage('editor');setStatus('Fichier ouvert : '+item.name)
+  }catch(error){setStatus('Impossible d’ouvrir le fichier.')}
 }
-$('openEditor').addEventListener('click',async()=>{if(currentFile){
-showPage('editor');tab('Code');
-return}
-if(lastFileId){const item=await getItem(lastFileId).catch(()=>null);
-if(item&&item.type==='file'){
-await openFile(item.id);return}
-}askName('file')}
-);
-function queueSave(id,content){saveQueue=saveQueue.catch(()=>{
+$('openEditor').addEventListener('click',async()=>{
+  if(currentFile){showPage('editor');tab('Code');return}
+  if(lastFileId){const item=await getItem(lastFileId).catch(()=>null);if(item&&item.type==='file'){await openFile(item.id);return}}
+  askName('file')
+});
+function queueSave(id,content){
+  saveQueue=saveQueue.catch(()=>{}).then(async()=>{const item=await getItem(id);if(!item)return;item.content=content;item.updated=Date.now();await putItem(item)});
+  return saveQueue
 }
-).then(async()=>{const item=await getItem(id);
-if(!item)return;item.content=content;
-item.updated=Date.now();
-await putItem(item)});
-return saveQueue}
-async function saveCurrentFile(){clearTimeout(saveTimer);
-if(!currentFile)return;const id=currentFile.id,content=editor.value,savedRevision=revision;
-await queueSave(id,content);
-if(currentFile&&currentFile.id===id&&revision===savedRevision)setStatus('Code sauvegardé automatiquement.')}
-editor.addEventListener('input',()=>{
-revision++;
-clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveCurrentFile().catch(()=>setStatus('Erreur de sauvegarde. Exporte ton fichier.')),300)}
-);
-$('backFiles').addEventListener('click',async()=>{
-try{
-await saveCurrentFile();currentFile=null;
-showPage('files');await renderFiles()}
-catch(error){
-setStatus('Sauvegarde impossible. Exporte ton code avant de quitter.')}}
-);
-function downloadHTML(content,filename){const blob=new Blob([content],{
-type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-a.href=url;
-a.download=filename;document.body.appendChild(a);
-a.click();
-a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function exportFile(item){downloadHTML(item.content||'',item.name);
-setStatus('Fichier prêt à télécharger : '+item.name)}
-$('save').addEventListener('click',async()=>{if(!currentFile)return;
-try{
-await saveCurrentFile();downloadHTML(editor.value,currentFile.name);
-setStatus('Fichier HTML prêt à enregistrer.')}catch(error){
-setStatus('Sauvegarde locale impossible.');
-downloadHTML(editor.value,currentFile.name)}}
-);
-$('import').addEventListener('change',async event=>{const files=[...event.target.files];
-if(!files.length)return;try{
-const allItems=await getAllItems();
-for(const file of files){if(!/\.html?$/i.test(file.name))continue;
-if(allItems.some(item=>item.parentId===currentFolder&&item.name.toLowerCase()===file.name.toLowerCase())){
-setStatus('Fichier déjà présent : '+file.name);continue}
-const content=await file.text(),item={id:newId(),parentId:currentFolder,name:file.name,type:'file',content,updated:Date.now()}
-;
-await putItem(item);allItems.push(item)}
-await renderFiles();
-setStatus('Importation terminée.')}catch(error){
-setStatus('Erreur pendant l’importation.')}event.target.value=''}
-);
-function render(){logs.textContent='Aucune erreur détectée.';
-const bridge='<script>(function(){function send(type,args){try{parent.postMessage({phoenixPocket:true,type:type,message:Array.from(args).map(x=>{try{return typeof x==="object"?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(" ")},"*")}catch(e){}}window.addEventListener("error",e=>send("Erreur",[e.message+" (ligne "+e.lineno+")"]));window.addEventListener("unhandledrejection",e=>send("Promesse rejetée",[e.reason]));for(const level of ["log","warn","error"]){const old=console[level];console[level]=function(){send(level,arguments);old.apply(console,arguments)}}})();<\/script>';
-let source=editor.value;const head=/<head\b[^>]*>/i;
-if(head.test(source))source=source.replace(head,m=>m+bridge);else source=bridge+source;
-frame.srcdoc=source;
-setStatus('Aperçu actualisé.')}
+async function saveCurrentFile(){
+  clearTimeout(saveTimer);if(!currentFile)return;
+  const id=currentFile.id,content=editor.value,savedRevision=revision;
+  await queueSave(id,content);
+  if(currentFile&&currentFile.id===id&&revision===savedRevision)setStatus('Sauvegardé automatiquement.')
+}
+editor.addEventListener('input',()=>{revision++;clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveCurrentFile().catch(()=>setStatus('Erreur de sauvegarde.')),300)});
+$('backFiles').addEventListener('click',async()=>{try{await saveCurrentFile();currentFile=null;showPage('files');await renderFiles()}catch(error){setStatus('Sauvegarde impossible avant de quitter.')}});
+function downloadHTML(content,filename){const blob=new Blob([content],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportFile(item){downloadHTML(item.content||'',item.name);setStatus('Export : '+item.name)}
+$('save').addEventListener('click',async()=>{if(!currentFile)return;try{await saveCurrentFile();downloadHTML(editor.value,currentFile.name);setStatus('Fichier HTML exporté.')}catch(error){downloadHTML(editor.value,currentFile.name)}});
+$('import').addEventListener('change',async event=>{
+  const files=[...event.target.files];if(!files.length)return;
+  try{
+    const allItems=await getAllItems();
+    for(const file of files){
+      if(!/\.html?$/i.test(file.name))continue;
+      if(allItems.some(item=>item.parentId===currentFolder&&item.name.toLowerCase()===file.name.toLowerCase())){setStatus('Déjà présent : '+file.name);continue}
+      const content=await file.text(),item={id:newId(),parentId:currentFolder,name:file.name,type:'file',content,updated:Date.now()};
+      await putItem(item);allItems.push(item)
+    }
+    await renderFiles();setStatus('Importation terminée.')
+  }catch(error){setStatus('Erreur pendant l’importation.')}
+  event.target.value=''
+});
+function clearConsole(){logs.replaceChildren();logs.textContent='Aucune erreur détectée.';setErrorCount(0)}
+function appendLog(type,message){
+  if(logs.textContent==='Aucune erreur détectée.')logs.replaceChildren();
+  const line=document.createElement('div');
+  const norm=String(type).toLowerCase();
+  const cls=norm.includes('erreur')||norm==='error'||norm.includes('rejet')?'log-error':norm==='warn'?'log-warn':'log-info';
+  line.className='log-line '+cls;
+  line.textContent='['+type+'] '+String(message).slice(0,2000);
+  logs.appendChild(line);logs.scrollTop=logs.scrollHeight;
+  if(cls==='log-error')setErrorCount(errorCount+1)
+}
+function render(){
+  clearConsole();
+  const bridge='<script>(function(){function send(type,args){try{parent.postMessage({phoenixPocket:true,type:type,message:Array.from(args).map(x=>{try{return typeof x==="object"?JSON.stringify(x):String(x)}catch(e){return String(x)}}).join(" ")},"*")}catch(e){}}window.addEventListener("error",e=>send("Erreur",[e.message+" (ligne "+e.lineno+")"]));window.addEventListener("unhandledrejection",e=>send("Promesse rejetée",[e.reason]));for(const level of ["log","warn","error"]){const old=console[level];console[level]=function(){send(level,arguments);old.apply(console,arguments)}}})();<\/script>';
+  let source=editor.value;const head=/<head\b[^>]*>/i;
+  source=head.test(source)?source.replace(head,m=>m+bridge):bridge+source;
+  frame.srcdoc=source;
+  $('previewMeta').textContent=(currentFile?currentFile.name:'Aperçu')+' • '+new Date().toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  setStatus('Aperçu actualisé.')
+}
 window.addEventListener('message',event=>{
-if(event.source!==frame.contentWindow||!event.data||event.data.phoenixPocket!==true)return;
-const line='['+event.data.type+'] '+String(event.data.message).slice(0,2000);logs.textContent=logs.textContent==='Aucune erreur détectée.'?line:logs.textContent+'\n'+line}
-);
+  if(event.source!==frame.contentWindow||!event.data||event.data.phoenixPocket!==true)return;
+  appendLog(event.data.type,event.data.message)
+});
 $('tabCode').addEventListener('click',()=>tab('Code'));
-$('tabPreview').addEventListener('click',()=>{
-render();tab('Preview')}
-);
-$('tabConsole').addEventListener('click',()=>tab('Console'));$('run').addEventListener('click',()=>{
-render();tab('Preview')}
-);
-async function init(){try{
-await openDB();
-try{lastFileId=localStorage.getItem('phoenixLastFile')}
-catch(error){}
-await renderFiles();
-showPage('files');setStatus('Phoenix Code est prêt.')}
-catch(error){
-setStatus('Stockage local indisponible. Ouvre Phoenix Code dans un navigateur compatible.');$('newFile').disabled=true;
-$('newFolder').disabled=true;$('openEditor').disabled=true}
+$('tabPreview').addEventListener('click',()=>{render();tab('Preview')});
+$('tabConsole').addEventListener('click',()=>tab('Console'));
+$('run').addEventListener('click',()=>{render();tab('Preview')});
+$('refreshPreview').addEventListener('click',render);
+$('clearLogs').addEventListener('click',clearConsole);
+async function init(){
+  try{
+    await openDB();
+    try{lastFileId=localStorage.getItem('phoenixLastFile')}catch(_){}
+    await renderFiles();showPage('files');setStatus('Phoenix Code est prêt.')
+  }catch(error){
+    setStatus('Stockage local indisponible.');
+    $('newFile').disabled=true;$('newFolder').disabled=true;$('openEditor').disabled=true
+  }
 }
 init();
-}
-)();
+})();
 </script></body></html>
